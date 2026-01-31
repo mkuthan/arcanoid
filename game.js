@@ -249,10 +249,64 @@ function drawPowerups() {
     }
 }
 
-// Apply powerup effect (stub for now)
+// Apply powerup effect
 function applyPowerup(type) {
-    // To be implemented
+    const config = POWERUP_TYPES[type];
+    
+    if (config.category === 'paddle') {
+        // Apply paddle modifier
+        activeEffects.paddleModifier = {
+            type: type,
+            framesRemaining: POWERUP_DURATION_FRAMES
+        };
+        
+        // Modify paddle width
+        paddle.width = paddle.baseWidth * config.modifier;
+        
+        // Clamp paddle position to canvas bounds
+        if (paddle.x + paddle.width > canvas.width) {
+            paddle.x = canvas.width - paddle.width;
+        }
+    } else if (config.category === 'ball') {
+        // Apply ball modifier
+        activeEffects.ballModifier = {
+            type: type,
+            framesRemaining: POWERUP_DURATION_FRAMES
+        };
+        
+        // Modify ball speed (use base speed 4 as reference)
+        const currentSpeed = Math.sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+        ball.speed = 4 * config.modifier;
+        const ratio = ball.speed / currentSpeed;
+        ball.dx *= ratio;
+        ball.dy *= ratio;
+    }
 }
+
+function updateEffects() {
+    if (activeEffects.paddleModifier) {
+        activeEffects.paddleModifier.framesRemaining--;
+        
+        if (activeEffects.paddleModifier.framesRemaining <= 0) {
+            paddle.width = paddle.baseWidth;
+            activeEffects.paddleModifier = null;
+        }
+    }
+    
+    if (activeEffects.ballModifier) {
+        activeEffects.ballModifier.framesRemaining--;
+        
+        if (activeEffects.ballModifier.framesRemaining <= 0) {
+            const currentSpeed = Math.sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+            ball.speed = 4;
+            const ratio = ball.speed / currentSpeed;
+            ball.dx *= ratio;
+            ball.dy *= ratio;
+            activeEffects.ballModifier = null;
+        }
+    }
+}
+
 
 // Main game loop - called repeatedly to update and draw game
 function gameLoop() {
@@ -273,6 +327,7 @@ function gameLoop() {
         updatePaddle();
         detectBrickCollision();
         updatePowerups();
+        updateEffects();
     }
     
     // Draw pause overlay if paused
