@@ -6,6 +6,7 @@ const ctx = canvas.getContext('2d');
 let score = 0;
 let lives = 3;
 let gameRunning = false;
+let gamePaused = false;
 let animationId = null;
 
 // Ball properties
@@ -189,10 +190,17 @@ function gameLoop() {
     drawPaddle();
     drawBricks();
     
-    // Update game state
-    updateBall();
-    updatePaddle();
-    detectBrickCollision();
+    // Only update game state if not paused
+    if (!gamePaused) {
+        updateBall();
+        updatePaddle();
+        detectBrickCollision();
+    }
+    
+    // Draw pause overlay if paused
+    if (gamePaused) {
+        drawPauseOverlay();
+    }
     
     // Request next frame
     animationId = requestAnimationFrame(gameLoop);
@@ -216,9 +224,31 @@ function updateLives() {
     document.getElementById('lives').textContent = lives;
 }
 
+// Draw pause overlay on canvas
+function drawPauseOverlay() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 48px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
+    
+    ctx.font = '20px Arial';
+    ctx.fillText('Press ESC to resume', canvas.width / 2, canvas.height / 2 + 40);
+}
+
+// Toggle pause state
+function togglePause() {
+    if (!gameRunning) return;
+    
+    gamePaused = !gamePaused;
+}
+
 // Start the game
 function startGame() {
     gameRunning = true;
+    gamePaused = false;
     document.getElementById('startBtn').style.display = 'none';
     document.getElementById('restartBtn').style.display = 'inline-block';
     document.getElementById('gameOver').style.display = 'none';
@@ -231,6 +261,7 @@ function restartGame() {
     // Reset all game variables
     score = 0;
     lives = 3;
+    gamePaused = false;
     updateScore();
     updateLives();
     resetBall();
@@ -262,6 +293,13 @@ function gameWin() {
 
 // Keyboard controls
 function keyDownHandler(e) {
+    if (e.key === 'Escape') {
+        togglePause();
+        return;
+    }
+    
+    if (gamePaused) return;
+    
     if (e.key === 'Right' || e.key === 'ArrowRight') {
         paddle.dx = paddle.speed;  // Move right
     } else if (e.key === 'Left' || e.key === 'ArrowLeft') {
@@ -270,6 +308,8 @@ function keyDownHandler(e) {
 }
 
 function keyUpHandler(e) {
+    if (gamePaused) return;
+    
     if (e.key === 'Right' || e.key === 'ArrowRight' ||
         e.key === 'Left' || e.key === 'ArrowLeft') {
         paddle.dx = 0;  // Stop moving
