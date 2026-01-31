@@ -26,7 +26,8 @@ const paddle = {
     x: (canvas.width - 100) / 2,  // Starting X position (centered)
     y: canvas.height - 30,   // Y position (near bottom)
     speed: 8,                // Movement speed
-    dx: 0                    // Current velocity (0 = not moving)
+    dx: 0,                   // Current velocity (0 = not moving)
+    baseWidth: 100           // Base width for powerup calculations
 };
 
 // Brick properties
@@ -42,6 +43,21 @@ const brick = {
 
 // Array to store all bricks with their properties
 let bricks = [];
+
+// Powerup data structures
+let powerups = [];
+let activeEffects = { paddleModifier: null, ballModifier: null };
+
+// Powerup types configuration
+const POWERUP_TYPES = {
+    EXPAND_PADDLE: { color: '#00ff00', modifier: 1.5, category: 'paddle' },
+    SHRINK_PADDLE: { color: '#ff0000', modifier: 0.6, category: 'paddle' },
+    SLOW_BALL: { color: '#00ff00', modifier: 0.6, category: 'ball' },
+    SPEED_BALL: { color: '#ff0000', modifier: 1.5, category: 'ball' }
+};
+
+// Powerup effect duration in frames (600 frames = 10 seconds at 60fps)
+const POWERUP_DURATION_FRAMES = 600;
 
 // Initialize the brick grid
 function initBricks() {
