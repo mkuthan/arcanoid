@@ -209,6 +209,51 @@ function detectBrickCollision() {
     }
 }
 
+// Update powerup positions and handle collisions
+function updatePowerups() {
+    for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        
+        // Move powerup down
+        p.y += p.dy;
+        
+        // Remove powerup if it falls off screen
+        if (p.y > canvas.height) {
+            powerups.splice(i, 1);
+            continue;
+        }
+        
+        // Check AABB collision with paddle
+        if (p.y + p.height >= paddle.y &&
+            p.y <= paddle.y + paddle.height &&
+            p.x + p.width >= paddle.x &&
+            p.x <= paddle.x + paddle.width) {
+            
+            // Apply powerup effect
+            applyPowerup(p.type);
+            
+            // Remove collected powerup
+            powerups.splice(i, 1);
+        }
+    }
+}
+
+// Draw all powerups
+function drawPowerups() {
+    for (let i = 0; i < powerups.length; i++) {
+        const p = powerups[i];
+        const config = POWERUP_TYPES[p.type];
+        
+        ctx.fillStyle = config.color;
+        ctx.fillRect(p.x - p.width / 2, p.y, p.width, p.height);
+    }
+}
+
+// Apply powerup effect (stub for now)
+function applyPowerup(type) {
+    // To be implemented
+}
+
 // Main game loop - called repeatedly to update and draw game
 function gameLoop() {
     if (!gameRunning) return;
@@ -220,12 +265,14 @@ function gameLoop() {
     drawBall();
     drawPaddle();
     drawBricks();
+    drawPowerups();
     
-    // Only update game state if not paused
+     // Only update game state if not paused
     if (!gamePaused) {
         updateBall();
         updatePaddle();
         detectBrickCollision();
+        updatePowerups();
     }
     
     // Draw pause overlay if paused
