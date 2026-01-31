@@ -181,6 +181,21 @@ function detectBrickCollision() {
                     
                     ball.dy = -ball.dy;  // Reverse ball direction
                     b.status = 0;        // Mark brick as destroyed
+                    
+                    // Spawn powerup with 25% chance
+                    if (Math.random() < 0.25) {
+                        const types = Object.keys(POWERUP_TYPES);
+                        const type = types[Math.floor(Math.random() * types.length)];
+                        powerups.push({
+                            x: b.x + brick.width / 2,
+                            y: b.y + brick.height,
+                            type: type,
+                            width: 30,
+                            height: 15,
+                            dy: 3
+                        });
+                    }
+                    
                     score += 10;         // Add points
                     updateScore();
                     
