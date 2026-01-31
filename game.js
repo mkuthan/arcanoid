@@ -307,6 +307,21 @@ function updateEffects() {
     }
 }
 
+// Clear all active powerup effects
+function clearEffects() {
+  // Reset paddle
+  if (activeEffects.paddleModifier) {
+    paddle.width = paddle.baseWidth;
+    activeEffects.paddleModifier = null;
+  }
+  // Reset ball
+  if (activeEffects.ballModifier) {
+    ball.speed = 4;
+    activeEffects.ballModifier = null;
+  }
+  // Clear falling powerups
+  powerups.length = 0;
+}
 
 // Main game loop - called repeatedly to update and draw game
 function gameLoop() {
@@ -391,6 +406,7 @@ function startGame() {
 
 // Restart the game
 function restartGame() {
+    clearEffects();
     // Reset all game variables
     score = 0;
     lives = 3;
@@ -410,6 +426,7 @@ function restartGame() {
 
 // Game over handler
 function gameOver() {
+    clearEffects();
     gameRunning = false;
     document.getElementById('finalScore').textContent = score;
     document.getElementById('gameOver').style.display = 'block';
@@ -418,6 +435,7 @@ function gameOver() {
 
 // Win game handler
 function gameWin() {
+    clearEffects();
     gameRunning = false;
     document.getElementById('winScore').textContent = score;
     document.getElementById('gameWin').style.display = 'block';
